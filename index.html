@@ -87,10 +87,11 @@
           return origFetch.call(this, input, init).then(function (res) {
             var apiUrl = typeof input === 'string' ? input : '';
             if (apiUrl.indexOf(API_BASE + '/api') === 0) {
-              return isGateRequired(res).then(function (need) {
-                if (need) { location.href = GATE; }
-                return res;
-              });
+              if (res.status === 401 && res.headers.get('X-Art-Gate')) {
+              location.href = GATE;
+              return new Promise(function () {}); // stop the app from handling this 401
+            }
+            return res;
             }
             return res;
           });
