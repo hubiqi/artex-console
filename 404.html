@@ -11,6 +11,8 @@
   data-ui-scale="auto"
 >
   <head>
+<script>window.addEventListener("error",function(e){try{localStorage.setItem("__err",JSON.stringify({m:e.message,f:e.filename,l:e.lineno,c:e.colno,s:String(e.error&&e.error.stack).slice(0,800)}))}catch(x){}});window.addEventListener("unhandledrejection",function(e){try{localStorage.setItem("__rej",String(e.reason&&(e.reason.stack||e.reason)).slice(0,800))}catch(x){}});</script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ARTEX — 自主渗透测试控制台</title>
