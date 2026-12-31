@@ -11,8 +11,6 @@
   data-ui-scale="auto"
 >
   <head>
-<script>window.addEventListener("error",function(e){try{localStorage.setItem("__err",JSON.stringify({m:e.message,f:e.filename,l:e.lineno,c:e.colno,s:String(e.error&&e.error.stack).slice(0,800)}))}catch(x){}});window.addEventListener("unhandledrejection",function(e){try{localStorage.setItem("__rej",String(e.reason&&(e.reason.stack||e.reason)).slice(0,800))}catch(x){}});</script>
-
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ARTEX — 自主渗透测试控制台</title>
@@ -69,39 +67,45 @@
       })();
     </script>
     <script>
-      // --- GH Pages 版：API 走服务器直连（HTTPS 网关），并处理访问验证跳转 ---
+      // --- GH Pages 版：API 走服务器直连（HTTPS 网关），访问验证用 X-Gate-Token 头 ---
       (function () {
         var API_BASE = 'https://158.178.244.142.sslip.io:19791';
-        var GATE = API_BASE + '/gauth?next=' + encodeURIComponent(location.href);
-        function isGateRequired(res) {
-          try {
-            if (res.status !== 401) return false;
-            return res.clone().json().then(function (j) { return !!(j && j.code === 'GATE_REQUIRED'); });
-          } catch (e) { return false; }
+        var KEY = 'artex_gate_token';
+        try {
+          var m = (location.hash || '').match(/[#&]__artex_gate=([^&]+)/);
+          if (m) {
+            localStorage.setItem(KEY, decodeURIComponent(m[1]));
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+        } catch (e) {}
+        function gateUrl() {
+          return API_BASE + '/gauth?next=' + encodeURIComponent(location.href.replace(/#.*$/, ''));
         }
         var origFetch = window.fetch;
         window.fetch = function (input, init) {
           var url = typeof input === 'string' ? input : (input && input.url) || '';
           if (url.indexOf('/api') === 0) {
             input = API_BASE + url;
-            init = Object.assign({}, init, { credentials: 'include' });
+            var headers = new Headers((init && init.headers) || {});
+            var tok = null;
+            try { tok = localStorage.getItem(KEY); } catch (e) {}
+            if (tok) headers.set('X-Gate-Token', tok);
+            init = Object.assign({}, init, { credentials: 'include', headers: headers });
           }
           return origFetch.call(this, input, init).then(function (res) {
             var apiUrl = typeof input === 'string' ? input : '';
-            if (apiUrl.indexOf(API_BASE + '/api') === 0) {
-              if (res.status === 401 && res.headers.get('X-Art-Gate')) {
-              location.href = GATE;
-              return new Promise(function () {}); // stop the app from handling this 401
-            }
-            return res;
+            if (apiUrl.indexOf(API_BASE + '/api') === 0 && res.status === 401 && res.headers.get('X-Art-Gate')) {
+              try { localStorage.removeItem(KEY); } catch (e) {}
+              location.href = gateUrl();
+              return new Promise(function () {});
             }
             return res;
           });
         };
       })();
     </script>
-    <script type="module" crossorigin src="/artex-console/assets/index-CxYaJwlF.js?v=4"></script>
-    <link rel="stylesheet" crossorigin href="/artex-console/assets/index-D6i0DE42.css?v=4">
+    <script type="module" crossorigin src="/artex-console/assets/index-CxYaJwlF.js?v=2"></script>
+    <link rel="stylesheet" crossorigin href="/artex-console/assets/index-D6i0DE42.css?v=2">
   </head>
   <body class="min-h-screen antialiased">
     <div id="root"></div>
