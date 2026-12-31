@@ -96,12 +96,18 @@
           }
           return origFetch.call(this, input, init).then(function (res) {
             var apiUrl = typeof input === 'string' ? input : '';
+            if (apiUrl.indexOf(API_BASE + '/api') === 0) {
+              try { var lg = JSON.parse(localStorage.getItem('__flog') || '[]'); lg.push(apiUrl.split('/api')[1] + ' -> ' + res.status + ' gate=' + res.headers.get('X-Art-Gate')); localStorage.setItem('__flog', JSON.stringify(lg.slice(-30))); } catch (e) {}
+            }
             if (apiUrl.indexOf(API_BASE + '/api') === 0 && res.status === 401 && res.headers.get('X-Art-Gate')) {
               try { localStorage.removeItem(KEY); } catch (e) {}
               location.href = gateUrl();
               return new Promise(function () {});
             }
             return res;
+          }, function (err) {
+            try { var lg2 = JSON.parse(localStorage.getItem('__flog') || '[]'); lg2.push('ERR ' + String(input).slice(-40) + ' ' + err); localStorage.setItem('__flog', JSON.stringify(lg2.slice(-30))); } catch (e) {}
+            throw err;
           });
         };
       })();
