@@ -11,6 +11,8 @@
   data-ui-scale="auto"
 >
   <head>
+<script>(function(){var o=Node.prototype.removeChild;Node.prototype.removeChild=function(c){try{if(c.parentNode!==this){localStorage.setItem("__rc",JSON.stringify({parent:this.nodeName+"#"+this.id,child:c.nodeName+"#"+c.id+"."+String(c.className).slice(0,60),html:String(c.outerHTML||"").slice(0,200),bodyKids:document.body.children.length,rootKids:(document.getElementById("root")||{}).children?.length}))}}catch(e){}return o.apply(this,arguments)}})();</script>
+
 <script>window.addEventListener("error",function(e){try{localStorage.setItem("__err",JSON.stringify({m:e.message,f:e.filename,l:e.lineno,c:e.colno,s:String(e.error&&e.error.stack).slice(0,800)}))}catch(x){}});window.addEventListener("unhandledrejection",function(e){try{localStorage.setItem("__rej",String(e.reason&&(e.reason.stack||e.reason)).slice(0,800))}catch(x){}});</script>
 
     <meta charset="UTF-8" />
