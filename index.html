@@ -11,6 +11,8 @@
   data-ui-scale="auto"
 >
   <head>
+<script>(function(){var log=[];var orig=Node.prototype.removeChild;Node.prototype.removeChild=function(c){try{log.push((this.nodeName||"?")+" <- "+((c&&c.nodeName)||"null")+" match="+(!!c&&c.parentNode===this)+" id="+((c&&c.id)||""));if(log.length>300)log.shift();localStorage.setItem("__rclog",JSON.stringify(log.slice(-50)));}catch(e){}return orig.call(this,c);};window.addEventListener("error",function(e){try{localStorage.setItem("__err",String(e.error&&e.error.stack||e.message).slice(0,1500))}catch(x){}});})();</script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ARTEX — 自主渗透测试控制台</title>
