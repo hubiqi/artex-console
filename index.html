@@ -102,6 +102,25 @@
             return res;
           });
         };
+        // --- SSE (EventSource)：同源 /api 路径改走网关；跨域带凭证；JWT 以 ?token= 传给网关转 Bearer ---
+        var OrigES = window.EventSource;
+        if (OrigES) {
+          var PatchedES = function (url, cfg) {
+            if (typeof url === 'string' && url.indexOf('/api') === 0) {
+              url = API_BASE + url;
+              var jwt = null;
+              try { jwt = localStorage.getItem('artex_token'); } catch (e) {}
+              if (jwt) url += (url.indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(jwt);
+              var gt = null;
+              try { gt = localStorage.getItem(KEY); } catch (e) {}
+              if (gt) url += '&gate=' + encodeURIComponent(gt);
+            }
+            return new OrigES(url, Object.assign({ withCredentials: true }, cfg || {}));
+          };
+          PatchedES.prototype = OrigES.prototype;
+          PatchedES.CONNECTING = 0; PatchedES.OPEN = 1; PatchedES.CLOSED = 2;
+          window.EventSource = PatchedES;
+        }
       })();
     </script>
     <script type="module" crossorigin src="/artex-console/assets/index-CxYaJwlF.js"></script>
